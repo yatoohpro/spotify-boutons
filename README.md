@@ -15,7 +15,17 @@ Le bouton « ⏭ Suivante » passe au bouton suivant de la liste.
    - Coche **Web API**
 3. Ouvre l'app → **Settings** → copie le **Client ID**.
 
-## 2. Lancer la page
+## 2. Utiliser la page en ligne (GitHub Pages) — le plus simple
+La page est accessible directement ici, sans rien installer :
+**https://yatoohpro.github.io/spotify-boutons/**
+
+Pour que ça marche :
+1. Sur GitHub : **Settings → Pages** → *Source* : **Deploy from a branch** → branche **main**, dossier **/ (root)** → **Save**.
+   (Avec un compte GitHub gratuit, le dépôt doit être **public** : *Settings → General → Danger Zone → Change visibility*.)
+2. Sur le dashboard Spotify, dans ton app → **Settings → Edit**, ajoute la Redirect URI :
+   `https://yatoohpro.github.io/spotify-boutons/` (avec le `/` à la fin) → **Save**.
+
+## 2 bis. Ou lancer la page sur ton ordi
 Dans le dossier `spotify-boutons` :
 
 ```bash
