@@ -218,7 +218,21 @@
   .ctrl.big { width: 50px; height: 50px; background: #fff; color: #000; }
   .ctrl.big:hover { background: #fff; transform: scale(1.06); }
   .ctrl.big svg { width: 22px; height: 22px; }
-  .right { display: flex; justify-content: flex-end; }
+  .right { display: flex; justify-content: flex-end; align-items: center; gap: 12px; min-width: 0; }
+  .volume { display: flex; align-items: center; gap: 6px; }
+  .volume .ctrl { width: 34px; height: 34px; }
+  .volume .ctrl svg { width: 18px; height: 18px; }
+  #volPct { font-size: 12px; color: var(--muted); width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+  #vol {
+    -webkit-appearance: none; appearance: none; width: 120px; height: 5px; border-radius: 999px; cursor: pointer; padding: 0; border: none;
+    background: linear-gradient(90deg, var(--accent) 0 var(--v, 50%), rgba(255,255,255,.18) var(--v, 50%) 100%);
+  }
+  #vol:focus { background: linear-gradient(90deg, var(--accent) 0 var(--v, 50%), rgba(255,255,255,.18) var(--v, 50%) 100%); }
+  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); transition: transform .15s; }
+  #vol::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  #vol:hover::-webkit-slider-thumb { transform: scale(1.25); }
+  #vol:disabled { opacity: .35; cursor: not-allowed; }
+  #npDevice { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
   #progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 1s linear; }
 
   /* Notifications */
@@ -238,7 +252,12 @@
     .keys { display: none; }
     .pad.active .eq { display: none; }
     #player { grid-template-columns: 1fr auto; }
-    #player .right { display: none; }
+    #player .right { grid-column: 1 / -1; justify-content: center; }
+    #npDevice { display: none; }
+    #toast { bottom: 175px; }
+    body { padding-bottom: 190px; }
+    #vol { flex: 1; width: auto; }
+    .volume { width: 100%; }
     .pl .playbtn, .pl .addbtn, .pad .del { opacity: 1; transform: none; }
     #pads { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   }
@@ -254,6 +273,9 @@
   <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5.5v13a1 1 0 0 0 1.6.8l8.7-6.5a1 1 0 0 0 0-1.6L6.6 4.7A1 1 0 0 0 5 5.5z"/><rect fill="currentColor" x="17" y="4.5" width="2.5" height="15" rx="1"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M19 5.5v13a1 1 0 0 1-1.6.8l-8.7-6.5a1 1 0 0 1 0-1.6l8.7-6.5A1 1 0 0 1 19 5.5z"/><rect fill="currentColor" x="4.5" y="4.5" width="2.5" height="15" rx="1"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path fill="#04120a" d="M9 18.5a3 3 0 1 1-2-2.83V6.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 3.7v11.8a3 3 0 1 1-2-2.83V7.28l-8 2V18.5z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4.3 3.6A1 1 0 0 0 14 18.3V5.7a1 1 0 0 0-1.7-.8L8 8.5H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-vol-low" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4.3 3.6A1 1 0 0 0 14 18.3V5.7a1 1 0 0 0-1.7-.8L8 8.5H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4.3 3.6A1 1 0 0 0 14 18.3V5.7a1 1 0 0 0-1.7-.8L8 8.5H5a1 1 0 0 0-1 1z"/><path d="m17 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -286,6 +308,7 @@
         <span class="chip"><kbd>1</kbd>–<kbd>0</kbd> boutons</span>
         <span class="chip"><kbd>←</kbd><kbd>→</kbd> précédent / suivant</span>
         <span class="chip"><kbd>Espace</kbd> pause</span>
+        <span class="chip"><kbd>↑</kbd><kbd>↓</kbd> volume · <kbd>M</kbd> muet</span>
       </div>
     </div>
     <div id="pads"></div>
@@ -321,7 +344,14 @@
     <button class="ctrl big" id="pause" title="Pause / Reprendre (Espace)"><svg><use id="ppIcon" href="#i-play"/></svg></button>
     <button class="ctrl" id="next" title="Suivant (→)"><svg><use href="#i-next"/></svg></button>
   </div>
-  <div class="right"><span class="chip" id="npDevice">—</span></div>
+  <div class="right">
+    <div class="volume">
+      <button class="ctrl" id="muteBtn" title="Couper / remettre le son (M)"><svg><use id="volIcon" href="#i-vol"/></svg></button>
+      <input type="range" id="vol" min="0" max="100" step="1" value="50" title="Volume (↑ ↓)">
+      <span id="volPct">50%</span>
+    </div>
+    <span class="chip" id="npDevice">—</span>
+  </div>
   <div id="progress"></div>
 </div>
 
@@ -534,7 +564,13 @@ async function refreshPlayer() {
     const d = await res.json();
     const item = d.item;
     setPlaying(d.is_playing);
-    $("npDevice").textContent = d.device ? "🔊 " + d.device.name : "—";
+    $("npDevice").textContent = d.device ? d.device.name : "—";
+    if (d.device) {
+      $("vol").disabled = d.device.supports_volume === false;
+      $("vol").title = $("vol").disabled ? "Cet appareil ne permet pas de régler le volume" : "Volume (↑ ↓)";
+      // On ne touche pas au curseur pendant que l'utilisateur le bouge
+      if (!volDragging && Date.now() - lastVolChange > 3000 && d.device.volume_percent != null) showVolume(d.device.volume_percent);
+    }
     if (!item) return;
     $("npTitle").textContent = item.name;
     $("npArtist").textContent = (item.artists || []).map(a => a.name).join(", ") || item.show?.name || "";
@@ -628,7 +664,7 @@ $("add").onclick = () => {
   if (!uri) return status("❌ Lien Spotify invalide.");
   const key = $("newKey").value.trim().toLowerCase();
   if (key && buttons.some((b, idx) => keyOf(b, idx) === key)) return status("❌ La touche « " + key + " » est déjà utilisée.");
-  if (["n", "p"].includes(key)) return status("❌ « " + key + " » est réservée (suivante / précédente).");
+  if (["n", "p", "m", "+", "-"].includes(key)) return status("❌ « " + key + " » est réservée (suivante / précédente / muet / volume).");
   buttons.push({ name: $("newName").value.trim() || TYPES[uri.split(":")[1]] || uri, uri, key: key || undefined });
   saveButtons(); render(); closeAdd();
   status("✅ Bouton ajouté");
@@ -650,6 +686,9 @@ document.addEventListener("keydown", e => {
   if (key === "arrowright" || key === "n") { e.preventDefault(); next(); }
   else if (key === "arrowleft" || key === "p") { e.preventDefault(); prev(); }
   else if (key === " ") { e.preventDefault(); togglePause(); }
+  else if (key === "arrowup" || key === "+") { e.preventDefault(); setVolume(volume + 10, true); }
+  else if (key === "arrowdown" || key === "-") { e.preventDefault(); setVolume(volume - 10, true); }
+  else if (key === "m") { e.preventDefault(); toggleMute(); }
 });
 
 // ---------- Démarrage ----------
@@ -685,6 +724,50 @@ $("saveId").onclick = () => {
 $("next").onclick = () => next();
 $("prev").onclick = () => prev();
 $("pause").onclick = togglePause;
+
+// ---------- Volume ----------
+let volume = 50, volumeBeforeMute = 50, volDragging = false, lastVolChange = 0, volTimer;
+
+function showVolume(v) {
+  volume = Math.max(0, Math.min(100, Math.round(v)));
+  $("vol").value = volume;
+  $("vol").style.setProperty("--v", volume + "%");
+  $("volPct").textContent = volume + "%";
+  $("volIcon").setAttribute("href", volume === 0 ? "#i-mute" : volume < 50 ? "#i-vol-low" : "#i-vol");
+}
+
+// Envoie le volume à Spotify (regroupé pour ne pas envoyer 50 requêtes en bougeant le curseur)
+function setVolume(v, toast) {
+  showVolume(v);
+  lastVolChange = Date.now();
+  clearTimeout(volTimer);
+  volTimer = setTimeout(async () => {
+    try {
+      const res = await api("PUT", "/me/player/volume?volume_percent=" + volume);
+      if (!res.ok && res.status !== 204) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error?.message || "Impossible de changer le volume (erreur " + res.status + ")");
+      }
+      if (toast) status("🔊 Volume " + volume + "%");
+    } catch (e) { status("❌ " + e.message); }
+  }, 150);
+}
+
+function toggleMute() {
+  if (volume > 0) { volumeBeforeMute = volume; setVolume(0, true); }
+  else setVolume(volumeBeforeMute || 50, true);
+}
+
+$("vol").oninput = e => setVolume(e.target.value);
+$("vol").onpointerdown = () => volDragging = true;
+$("vol").onpointerup = () => { volDragging = false; $("vol").blur(); }; // pour que les raccourcis remarchent
+$("muteBtn").onclick = toggleMute;
+// Molette de la souris sur le lecteur = volume
+$("player").addEventListener("wheel", e => {
+  if ($("vol").disabled) return;
+  e.preventDefault();
+  setVolume(volume + (e.deltaY < 0 ? 5 : -5));
+}, { passive: false });
 $("plSearch").oninput = renderPlaylists;
 $("reconnect").onclick = login;
 $("logout").onclick = () => { ["access_token", "refresh_token", "expires_at", "granted_scope"].forEach(k => localStorage.removeItem(k)); location.reload(); };
