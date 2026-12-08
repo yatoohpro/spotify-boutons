@@ -306,7 +306,7 @@
       </div>
       <div class="keys">
         <span class="chip"><kbd>1</kbd>–<kbd>0</kbd> boutons</span>
-        <span class="chip"><kbd>←</kbd><kbd>→</kbd> précédent / suivant</span>
+        <span class="chip"><kbd>←</kbd><kbd>→</kbd> musique précédente / suivante</span>
         <span class="chip"><kbd>Espace</kbd> pause</span>
         <span class="chip"><kbd>↑</kbd><kbd>↓</kbd> volume · <kbd>M</kbd> muet</span>
       </div>
@@ -340,9 +340,9 @@
     </div>
   </div>
   <div class="controls">
-    <button class="ctrl" id="prev" title="Précédent (←)"><svg><use href="#i-prev"/></svg></button>
+    <button class="ctrl" id="prev" title="Musique précédente (←)"><svg><use href="#i-prev"/></svg></button>
     <button class="ctrl big" id="pause" title="Pause / Reprendre (Espace)"><svg><use id="ppIcon" href="#i-play"/></svg></button>
-    <button class="ctrl" id="next" title="Suivant (→)"><svg><use href="#i-next"/></svg></button>
+    <button class="ctrl" id="next" title="Musique suivante (→)"><svg><use href="#i-next"/></svg></button>
   </div>
   <div class="right">
     <div class="volume">
@@ -545,8 +545,21 @@ async function togglePause() {
     refreshPlayerSoon();
   } catch (e) { status("❌ " + e.message); }
 }
-const next = () => buttons.length && playIndex((current + 1) % buttons.length);
-const prev = () => buttons.length && playIndex((current - 1 + buttons.length) % buttons.length);
+// Suivant / précédent = musique suivante / précédente DANS la playlist en cours
+async function skip(dir) {
+  try {
+    const res = await api("POST", "/me/player/" + (dir > 0 ? "next" : "previous"));
+    if (res.status === 404) throw new Error("Rien en lecture. Lance d'abord un bouton ou une playlist.");
+    if (!res.ok && res.status !== 204) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || "Erreur " + res.status);
+    }
+    setPlaying(true);
+    refreshPlayerSoon();
+  } catch (e) { status("❌ " + e.message); }
+}
+const next = () => skip(1);
+const prev = () => skip(-1);
 
 // ---------- Lecteur en bas : ce qui joue en ce moment ----------
 let isPlaying = false, progressMs = 0, durationMs = 0, lastArt = "";
